@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- Published to the old address (Achiya-BarOn/Stack_Questions_site, GitHub Pages) instead of the site,
+     from 16.12.2026: the site moved to the university server.  The same page is 404.html, so every old
+     link (preview.html?q=..., package-review.html, ...) goes to the same path at the new address.
+     On the first visit from a browser with saved quizzes, it carries them over (see site/migrate.js). -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>האתר עבר לכתובת חדשה</title>
+<script>
+  (function () {
+    var NEW = "https://teachingcenter.bgu.ac.il/foundations/stack/";
+    var rest = location.pathname.replace(/^\/Stack_Questions_site\/?/i, "").replace(/^\/+/, "");
+    if (rest === "404.html") rest = "";
+    // The browser keeps saved quizzes, folders and the review page's manual marks per address.  The first
+    // visit here sends them to the new address once (site/migrate.js reads them there); they also stay here.
+    var FLAG = "stack-site:sent-to-new-address";
+    try {
+      if (!localStorage.getItem(FLAG)) {
+        var data = {}, worth = false;
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!/^stack-(site|review):/.test(k) || k === FLAG) continue;
+          data[k] = localStorage.getItem(k);
+          if (k === "stack-site:saved" ? data[k] && data[k] !== "[]" : /^stack-review:(marks|regrades|weights)/.test(k)) worth = true;
+        }
+        if (worth) {
+          var bytes = new TextEncoder().encode(JSON.stringify(data)), bin = "";
+          for (var j = 0; j < bytes.length; j += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 8192));
+          var b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          localStorage.setItem(FLAG, new Date().toISOString());
+          location.replace(NEW + "index.html#migrate=" + b64);
+          return;
+        }
+      }
+    } catch (e) { /* no storage: just redirect */ }
+    location.replace(NEW + rest + location.search + location.hash);
+  })();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://teachingcenter.bgu.ac.il/foundations/stack/"></noscript>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 640px; margin: 15vh auto; padding: 0 20px; line-height: 1.7; color: #222; }
+  h1 { color: #4b1f6f; font-size: 1.5em; }
+  a { color: #4b1f6f; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>האתר עבר לכתובת חדשה</h1>
+  <p>אתר מאגר שאלות STACK ויצירת המבדקים נמצא עכשיו בשרת של האוניברסיטה:</p>
+  <p><a href="https://teachingcenter.bgu.ac.il/foundations/stack/" dir="ltr">teachingcenter.bgu.ac.il/foundations/stack</a></p>
+  <p>המעבר אמור לקרות מעצמו. אם הדף לא עבר, לחצו על הקישור, ועדכנו את הסימנייה. הכתובת נפתחת מישראל.</p>
+</body>
+</html>
